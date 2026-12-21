@@ -46,8 +46,47 @@ table{border-collapse:collapse;margin:1em 0;font-size:.95em}td,th{border:1px sol
 <tr class="src"><td>COMITIA158 6,900円</td><td>9 部</td><td>6,900 ÷ 800 = 8.625 → 9</td><td><a href="https://www.comitia.co.jp/html/entry158.html" rel="noopener">金額の出典: COMITIA公式</a>(確認 2026-12-21)</td></tr>
 <tr class="src"><td>文学フリマ東京43 6,900円</td><td>9 部</td><td>6,900 ÷ 800 = 8.625 → 9</td><td><a href="https://bunfree.net/rules/areas/tokyo/" rel="noopener">金額の出典: 文学フリマ公式</a>(確認 2026-12-21)</td></tr>
 </table>
-<p>実際は印刷費・搬入や移動の費用・手数料(委託や通販を併用する場合)を足して考える必要があります。入力欄に参加費と印刷費を入れれば、損益分岐の部数と利益が出ます。</p>
-<p><a href="/doujin-shushi.html">→ 参加費・印刷費・刷り部数を入れて損益分岐を計算する(無料)</a></p>
+<h2 id="nyuryoku">入力: 参加費・交通費と頒布価格・制作費から、元が取れる部数とイベント収支を出す</h2>
+<p>数字を入れると、このページの中(ブラウザ)だけで計算します。入力は送信・保存しません。例の数字は架空です(参加費は上の表の金額を選べます)。</p>
+<form id="f" onsubmit="return false">
+<label>即売会を選ぶ(上の表の金額が「参加費」欄に入ります) <select id="ev-pick">
+<option value="">手入力する</option>
+<option value="8000">コミケ 1 スペース: 7,000円 + システム手数料 1,000円 = 8,000円</option>
+<option value="7000">コミケ 1 スペース: 参加費のみ 7,000円</option>
+<option value="7813">コミケ 郵送申込 1 スペース: 7,813円</option>
+<option value="6900">COMITIA158 1 スペース: 6,900円</option>
+<option value="7500">COMITIA158 1 スペース + イス追加: 7,500円</option>
+<option value="6900">文学フリマ東京43 1 ブース: 6,900円</option>
+<option value="13800">文学フリマ東京43 2 ブース: 13,800円</option>
+<option value="1000">秋葉原超同人祭+(2025 開催回)1 スペース: 1,000円</option>
+</select></label>
+<label>参加費(円) <input id="ev-fee" type="text" inputmode="decimal" value="6900"></label>
+<label>交通・宿泊・備品などの費用(円) <input id="ev-extra" type="text" inputmode="decimal" value="3000"></label>
+<label>頒布価格(1 部あたり。円) <input id="ev-price" type="text" inputmode="decimal" value="800"></label>
+<label>制作単価(1 部あたりの制作費。円。任意) <input id="ev-unit" type="text" inputmode="decimal" value="300"></label>
+<label>頒布した(見込みの)部数(任意) <input id="ev-sold" type="text" inputmode="decimal" value="30"></label>
+<label>持ち込む部数(任意) <input id="ev-bring" type="text" inputmode="decimal" value="50"></label>
+</form>
+<p id="ev-msg" aria-live="polite"></p>
+<table>
+<tr><th>イベント経費(参加費 + 交通・宿泊・備品)</th><td id="ev-cost"></td></tr>
+<tr><th>売上(頒布価格 × 頒布数)</th><td id="ev-sales"></td></tr>
+<tr><th>イベント収支(制作費を除く。売上 − 経費)</th><td id="ev-bal"></td></tr>
+<tr><th>経費だけを回収する部数(経費 ÷ 頒布価格の切り上げ)</th><td id="ev-be0"></td></tr>
+<tr><th>制作費も含めて元が取れる部数(経費 ÷(頒布価格 − 制作単価)の切り上げ)</th><td id="ev-be1"></td></tr>
+<tr><th>参考: 頒布した分の制作費も引いた収支(売上 − 経費 − 頒布数 × 制作単価)</th><td id="ev-full"></td></tr>
+</table>
+<h3>計算の式</h3>
+<ul>
+<li>イベント経費 = 参加費 + 交通・宿泊・備品の費用</li>
+<li>売上 = 頒布価格 × 頒布数(手売りのみ。手数料はかからない前提)</li>
+<li>イベント収支 = 売上 − イベント経費。<strong>制作費は含めません</strong>(制作費は頒布した分だけでなく、刷った総額が費用になるためです)</li>
+<li>経費だけを回収する部数 = 経費 ÷ 頒布価格(小数点以下切り上げ。頒布価格が 0 のときは出さない)</li>
+<li>制作費も含めて元が取れる部数 = 経費 ÷(頒布価格 − 制作単価)(小数点以下切り上げ。頒布価格が制作単価以下のときは出さない)。この式は、制作費を 1 部ごとの費用と見なす簡易の目安です。刷った総額を先に払う場合は、実際の損益と異なります</li>
+<li>参考の収支 = 売上 − 経費 − 頒布数 × 制作単価(売れ残りの制作費は含めません)</li>
+</ul>
+<p class="note">この計算は入れた数字を式に当てはめるだけの目安です。売上や利益を約束するものではなく、税務・会計の助言でもありません(確定申告での扱いは国税庁の案内や専門家へ)。委託・通販の手数料、申込みの抽選、返金、記録していない費用は反映しません。参加費は回によって変わるため、申込み前に公式の案内で確認してください。</p>
+<p><a href="/doujin-shushi.html">→ 印刷費・刷り部数・委託の手数料まで入れて損益分岐を計算する(無料)</a></p>
 <h2>関連ページ</h2>
 <ul>
 <li><a href="/doujin-shushi.html">同人誌・グッズの頒布 収支と損益分岐の計算(無料)</a> — 手数料率や参加費を入れて、損益分岐の部数と利益を出す。</li>
@@ -56,5 +95,52 @@ table{border-collapse:collapse;margin:1em 0;font-size:.95em}td,th{border:1px sol
 <li><a href="/">公開サイト一覧</a></li>
 </ul>
 <p class="note">広告・計測はありません。この表は公式ページの記載を引用して整理したもので、各社・各イベントの公式の案内に代わるものではありません。条件は変わるため、申込み・出品の前に必ず出典の公式ページで現行の内容を確認してください。売上や利益を約束するものではなく、税務・法務の助言でもありません(確定申告での扱いは国税庁の案内や専門家へ)。</p>
+<script>
+function parseNum(s){
+  s=String(s==null?"":s).replace(/[０-９．]/g,function(c){return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s円部]/g,"").replace(/、/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d+(\.\d+)?$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseFloat(s),ok:true};
+}
+function ceilDiv(a,b){return Math.ceil(Math.round(a/b*1e9)/1e9);}
+function calc(i){
+  var f=parseNum(i.fee),x=parseNum(i.extra),p=parseNum(i.price),u=parseNum(i.unit),n=parseNum(i.sold),b=parseNum(i.bring);
+  var bad=[];
+  [["参加費",f],["交通・宿泊・備品",x],["頒布価格",p],["制作単価",u],["頒布数",n],["持ち込み部数",b]].forEach(function(q){if(!q[1].ok)bad.push(q[0]);});
+  var cost=f.v+x.v,sales=p.v*n.v,bal=sales-cost;
+  var be0=p.v>0?ceilDiv(cost,p.v):null;
+  var be1=p.v-u.v>0?ceilDiv(cost,p.v-u.v):null;
+  var full=sales-cost-n.v*u.v;
+  return {ok:bad.length===0,bad:bad,cost:cost,sales:sales,bal:bal,be0:be0,be1:be1,full:full,sold:n.v,bring:b.empty?null:b.v,priceEmpty:p.empty};
+}
+function yen(x){return x==null?"—":(x<0?"−":"")+(Math.round(Math.abs(x)*100)/100).toLocaleString("ja-JP")+" 円";}
+function bu(x){return x==null?"—(頒布価格が足りません)":x.toLocaleString("ja-JP")+" 部";}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({fee:g("ev-fee"),extra:g("ev-extra"),price:g("ev-price"),unit:g("ev-unit"),sold:g("ev-sold"),bring:g("ev-bring")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("ev-cost",yen(o.cost));s("ev-sales",yen(o.sales));s("ev-bal",yen(o.bal));
+  s("ev-be0",bu(o.be0));s("ev-be1",bu(o.be1));s("ev-full",yen(o.full));
+  var m;
+  if(!o.ok){m="読めない項目があります(数字で入れてください): "+o.bad.join("、");}
+  else if(o.priceEmpty||o.be0==null){m="頒布価格を入れてください。";}
+  else{
+    m="経費 "+yen(o.cost)+" を回収するには "+bu(o.be0)+"、制作費も含めると "+bu(o.be1)+" が目安です。";
+    if(o.be1!=null&&o.bring!=null&&o.be1>o.bring){m+=" 持ち込み "+o.bring.toLocaleString("ja-JP")+" 部が完売しても届きません。";}
+  }
+  s("ev-msg",m);
+}
+if(typeof document!=="undefined"){
+  document.getElementById("f").addEventListener("input",render);
+  document.getElementById("ev-pick").addEventListener("change",function(){
+    var v=document.getElementById("ev-pick").value;
+    if(v!==""){document.getElementById("ev-fee").value=v;}
+    render();
+  });
+  render();
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,parseNum:parseNum};}
+</script>
 </body>
 </html>
