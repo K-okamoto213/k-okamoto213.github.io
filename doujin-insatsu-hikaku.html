@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同人誌の印刷見積を部数別に比較(1部単価・元が取れる部数)(無料・ブラウザ内で動作)</title>
+<meta name="description" content="自分で取った同人誌の印刷の見積(部数と総額)を貼ると、1部単価・部数を増やしたときの差額・頒布価格で元が取れる部数・全部売れたときの収支をその場で出す無料ページ。印刷所の料金は載せていません。入力は送信・保存されません。">
+<link rel="canonical" href="https://k-okamoto213.github.io/doujin-insatsu-hikaku.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/doujin-insatsu-hikaku.html">
+<meta property="og:title" content="同人誌の印刷見積を部数別に比較(無料)">
+<meta property="og:description" content="見積の部数と総額から、1部単価・部数を増やしたときの差額・元が取れる部数を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"同人誌の印刷見積の部数別比較","url":"https://k-okamoto213.github.io/doujin-insatsu-hikaku.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"印刷の見積(部数・総額)から、1部単価・部数を増やしたときの差額・元が取れる部数を計算する無料のページ。","datePublished":"2026-12-22","dateModified":"2026-12-22","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"同人誌の印刷見積の部数別比較","item":"https://k-okamoto213.github.io/doujin-insatsu-hikaku.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:48em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input{font-size:1em;padding:.25em;width:10em}
+textarea{font-size:1em;padding:.25em;width:100%;box-sizing:border-box;font-family:monospace}
+table{border-collapse:collapse;margin:1em 0;font-size:.95em}td,th{border:1px solid #bbb;padding:.3em .6em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#ins-msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; 同人誌の印刷見積の部数別比較</p>
+<h1>同人誌の印刷見積を部数別に比べる(1 部単価・元が取れる部数)</h1>
+<p>印刷所から取った見積(部数と総額)を貼ると、1 部あたりの単価、部数を増やしたときの差額、頒布価格で元が取れる部数、全部売れたときの収支を並べて出します。<strong>印刷所の料金は載せていません</strong>(数字はすべて自分で取った見積を入れてください)。計算はこのページの中(ブラウザ)だけで行い、入力した数字は送信・保存しません。広告・計測もありません。</p>
+
+<h2 id="nyuryoku">入力(例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>見積(1 行に 1 件。「名前 部数 総額」の順。名前は省略できます。区切りは空白・タブ・「/」。最大 30 行)
+<textarea id="ins-quotes" rows="8" spellcheck="false">A社 100 45000
+A社 200 62000
+A社 300 79000
+B社 100 52000
+B社 200 64000
+B社 300 76000</textarea></label>
+<label>頒布価格(1 部あたり。円) <input id="ins-price" type="text" inputmode="decimal" value="1000"></label>
+<label>見積に含まれない固定費(任意。送料・イベント参加費など。円) <input id="ins-extra" type="text" inputmode="decimal" value="0"></label>
+</form>
+
+<h2>結果</h2>
+<p id="ins-msg" aria-live="polite"></p>
+<table id="ins-table">
+<thead><tr><th>名前</th><th>部数</th><th>総額(円)</th><th>1 部単価(円)</th><th>前の部数からの増分(円)</th><th>増やした分の 1 部あたり(円)</th><th>元が取れる部数</th><th>全部売れたときの収支(円)</th></tr></thead>
+<tbody id="ins-body"></tbody>
+</table>
+
+<h2>計算の式</h2>
+<ul>
+<li>1 部単価 = 総額 ÷ 部数(部数は 1 以上の整数)</li>
+<li>前の部数からの増分 = 同じ名前で、1 つ少ない部数の見積との総額の差。増やした分の 1 部あたり = 総額の差 ÷ 部数の差(同じ名前の見積を部数の少ない順に並べて、隣どうしを比べます。部数が同じ見積は比べません)</li>
+<li>元が取れる部数 =(総額 + 見積に含まれない固定費)÷ 頒布価格(小数点以下切り上げ。頒布価格が 0 のときは出さない)。印刷した総額を先に払う前提で、売れ残りの費用も含みます。刷った部数より多いときは「刷った部数では届かない」と表示します</li>
+<li>全部売れたときの収支 = 頒布価格 × 部数 − 総額 − 見積に含まれない固定費(手売りで刷った分を全部頒布した場合。委託・通販の手数料は含みません)</li>
+</ul>
+<p class="note">この計算は入れた見積の数字を式に当てはめるだけの目安です。印刷所ごとの納期・用紙・オプション・送料・税の扱いの違いは反映しません。売上や利益を約束するものではなく、税務・会計の助言でもありません(確定申告での扱いは国税庁の案内や専門家へ)。印刷所の料金・条件は変わるため、見積は各印刷所で取り直してください。</p>
+
+<h2>関連ページ</h2>
+<ul>
+<li><a href="/doujin-shushi.html">同人誌・グッズの頒布 収支と損益分岐の計算(無料)</a> — 印刷費・刷り部数・手数料まで入れて、損益分岐の部数と利益を出す。</li>
+<li><a href="/doujin-event-sankahi.html">同人即売会のサークル参加費を比べる(コミケ・COMITIA・文学フリマ)</a></li>
+<li><a href="/doujin-itaku-tesuryo.html">同人誌の委託・通販の手数料を比べる(BOOTH・とらのあな・メロンブックス)</a></li>
+<li><a href="/">公開サイト一覧</a></li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+var MAXLINES=30;
+function norm(s){
+  return String(s==null?"":s).replace(/[０-９．，]/g,function(c){return c==="．"?".":c==="，"?",":String.fromCharCode(c.charCodeAt(0)-65248);});
+}
+function parseNum(s){
+  s=norm(s).replace(/[,\s円部]/g,"").replace(/、/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d+(\.\d+)?$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseFloat(s),ok:true};
+}
+function ceilDiv(a,b){return Math.ceil(Math.round(a/b*1e9)/1e9);}
+function parseLine(line){
+  line=norm(line).replace(/(\d),(?=\d{3})/g,"$1");
+  var t=line.split(/[\s\/|\u3000,、]+/).filter(function(x){return x!=="";});
+  var name="";
+  if(t.length>=3&&!/^[\d.]+[円部]?$/.test(t[0])){name=t.shift();}
+  if(t.length!==2)return null;
+  var q=parseNum(t[0]),m=parseNum(t[1]);
+  if(!q.ok||!m.ok||q.empty||m.empty)return null;
+  if(!(q.v>=1)||q.v!==Math.floor(q.v))return null;
+  return {name:name,qty:q.v,total:m.v};
+}
+function calc(i){
+  var p=parseNum(i.price),x=parseNum(i.extra);
+  var bad=[];
+  if(!p.ok)bad.push("頒布価格");
+  if(!x.ok)bad.push("固定費");
+  var rows=[],lines=String(i.quotes==null?"":i.quotes).split(/\r\n|\r|\n/),used=0;
+  lines.forEach(function(l,k){
+    if(l.replace(/\s/g,"")==="")return;
+    used++;
+    if(used>MAXLINES){if(used===MAXLINES+1)bad.push("行数が上限("+MAXLINES+")を超えています");return;}
+    var r=parseLine(l);
+    if(r===null)bad.push((k+1)+" 行目");else rows.push(r);
+  });
+  var order=[],groups={};
+  rows.forEach(function(r){if(!Object.prototype.hasOwnProperty.call(groups,"$"+r.name)){groups["$"+r.name]=[];order.push(r.name);}groups["$"+r.name].push(r);});
+  var out=[];
+  order.forEach(function(nm){
+    var g=groups["$"+nm].map(function(r,idx){return {r:r,idx:idx};});
+    g.sort(function(a,b){return a.r.qty-b.r.qty||a.idx-b.idx;});
+    var prev=null;
+    g.forEach(function(e){
+      var r=e.r,price=p.v,cost=r.total+x.v;
+      var o={name:r.name,qty:r.qty,total:r.total,unit:r.total/r.qty,dTotal:null,dUnit:null,be:null,full:price*r.qty-cost};
+      if(prev&&r.qty>prev.qty){o.dTotal=r.total-prev.total;o.dUnit=o.dTotal/(r.qty-prev.qty);}
+      if(price>0)o.be=ceilDiv(cost,price);
+      prev=r;
+      out.push(o);
+    });
+  });
+  return {ok:bad.length===0,bad:bad,rows:out,priceEmpty:p.empty||!(p.v>0)};
+}
+function yen(x){return x==null?"—":(x<0?"−":"")+(Math.round(Math.abs(x)*100)/100).toLocaleString("ja-JP");}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({quotes:g("ins-quotes"),price:g("ins-price"),extra:g("ins-extra")});
+  var tb=document.getElementById("ins-body");
+  while(tb.firstChild)tb.removeChild(tb.firstChild);
+  o.rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    var be=r.be==null?"—":(r.be>r.qty?"刷った部数では届かない("+yen(r.be)+" 部)":yen(r.be)+" 部");
+    var cells=[r.name===""?"(名前なし)":r.name,yen(r.qty),yen(r.total),yen(r.unit),yen(r.dTotal),yen(r.dUnit),be,yen(r.full)];
+    cells.forEach(function(c,k){
+      var td=document.createElement(k===0?"th":"td");
+      td.textContent=c;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  var m;
+  if(!o.ok){m="読めない項目があります(数字で入れてください): "+o.bad.join("、");}
+  else if(o.rows.length===0){m="見積を 1 行以上入れてください(例: A社 100 45000)。";}
+  else{
+    var best=o.rows[0];
+    o.rows.forEach(function(r){if(r.unit<best.unit)best=r;});
+    m="1 部単価がいちばん低いのは "+(best.name===""?"(名前なし)":best.name)+" の "+yen(best.qty)+" 部(1 部 "+yen(best.unit)+" 円)です。";
+    if(o.priceEmpty)m+=" 頒布価格を入れると元が取れる部数も出ます。";
+  }
+  document.getElementById("ins-msg").textContent=m;
+}
+if(typeof document!=="undefined"){
+  document.getElementById("f").addEventListener("input",render);
+  render();
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,parseNum:parseNum,parseLine:parseLine};}
+</script>
+</body>
+</html>
