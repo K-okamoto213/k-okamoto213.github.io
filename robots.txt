@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://k-okamoto213.github.io/jp-tender-weekly/sitemap.xml
+Sitemap: https://k-okamoto213.github.io/invoice-soft-hikaku/sitemap.xml
+Sitemap: https://k-okamoto213.github.io/sitemap.xml
