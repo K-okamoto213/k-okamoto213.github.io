@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>イラスト・原稿依頼の見積計算(オプション・特急・修正・源泉)(無料・ブラウザ内で動作)</title>
+<meta name="description" content="基本料金・オプション・特急の割増率・修正回数・消費税・源泉徴収の有無を入れると、見積の内訳と合計、源泉ありなら源泉徴収税額と振込額(手取り)がその場で出る無料の計算ページ。数字はすべて自分の入力。入力は送信されません。">
+<link rel="canonical" href="https://k-okamoto213.github.io/commission-mitsumori.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/commission-mitsumori.html">
+<meta property="og:title" content="イラスト・原稿依頼の見積計算(無料)">
+<meta property="og:description" content="見積額と源泉後の振込額を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"イラスト・原稿依頼の見積計算","url":"https://k-okamoto213.github.io/commission-mitsumori.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"基本料金・オプション・特急・修正から見積額と手取りを計算する無料のページ。","datePublished":"2026-12-22","dateModified":"2026-12-22","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"イラスト・原稿依頼の見積計算","item":"https://k-okamoto213.github.io/commission-mitsumori.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:44em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input,select{font-size:1em;padding:.25em}input{width:10em}
+.orow{margin:.3em 0}.orow input.on{width:14em}
+button{font-size:1em;padding:.2em .7em;margin-left:.4em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #bbb;padding:.3em .7em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#cm-msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; イラスト・原稿依頼の見積計算</p>
+<h1>イラスト・原稿依頼の見積計算(基本料金・オプション・特急・修正・源泉)</h1>
+<p>基本料金・オプション・特急の割増率・修正回数を入れると、見積の内訳と合計が出ます。「源泉あり」にすると、源泉徴収税額と差引の振込額(手取り)も出ます。数字はすべてあなたが入れたものだけで計算し、相場などの数値は載せていません。計算はこのページの中(ブラウザ)だけで行い、入力した数字は送信・保存しません。広告・計測もありません。</p>
+<p class="note">源泉徴収の対象かどうかは、このページでは判定しません。対象かどうかは、支払う側・税務署に確認してください。</p>
+
+<h2 id="nyuryoku">入力(例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>消費税の扱い
+<select id="cm-mode">
+<option value="excl">入れる金額は税抜(消費税 10% を上乗せ)</option>
+<option value="incl">入れる金額は税込(10% 込み)</option>
+</select></label>
+<label>基本料金(円) <input id="cm-base" type="text" inputmode="numeric" value="30000"></label>
+<fieldset><legend>オプション(名前と金額。最大 10 行。金額が空の行は無視)</legend>
+<div id="cm-opts"></div>
+<button type="button" id="cm-add">行を追加</button>
+</fieldset>
+<label>特急の割増率(%。基本料金とオプションの合計に掛ける。使わないなら 0。小数 2 桁まで) <input id="cm-rush" type="text" inputmode="decimal" value="30"></label>
+<label>無料の修正回数(回) <input id="cm-free" type="text" inputmode="numeric" value="2"></label>
+<label>追加の修正 1 回の料金(円) <input id="cm-xfee" type="text" inputmode="numeric" value="3000"></label>
+<label>想定する修正の回数(回。無料の回数を超えた分だけ追加料金) <input id="cm-xcnt" type="text" inputmode="numeric" value="3"></label>
+<label>源泉徴収
+<select id="cm-gen">
+<option value="yes">あり(支払者が源泉徴収して振り込む想定)</option>
+<option value="no">なし</option>
+</select></label>
+</form>
+
+<h2>結果</h2>
+<p id="cm-msg" aria-live="polite"></p>
+<table><tbody id="cm-rows"></tbody></table>
+<table>
+<tr><th>見積の合計(税抜)</th><td id="cm-sub"></td></tr>
+<tr><th>消費税(10%、1 円未満切り捨て)</th><td id="cm-tax"></td></tr>
+<tr><th>見積の合計(税込)</th><td id="cm-total"></td></tr>
+<tr><th>源泉徴収税額(源泉ありのとき)</th><td id="cm-gensen"></td></tr>
+<tr><th>振込額・手取り(税込合計 − 源泉徴収税額)</th><td id="cm-net"></td></tr>
+<tr><th>源泉徴収の式</th><td id="cm-formula"></td></tr>
+</table>
+
+<h2>計算の式</h2>
+<ul>
+<li>小計 = 基本料金 + オプションの合計</li>
+<li>特急の加算 = 小計 × 割増率 ÷ 100(1 円未満切り捨て)</li>
+<li>追加の修正料金 = max(0, 想定の回数 − 無料の回数) × 追加 1 回の料金</li>
+<li>合計 = 小計 + 特急の加算 + 追加の修正料金。「税抜」を選んだ場合はこれが税抜の合計で、消費税 = 税抜の合計 × 10%(1 円未満切り捨て)、税込の合計 = 税抜の合計 + 消費税。</li>
+<li>「税込」を選んだ場合は、入れた金額をすべて税込とみなし、上の合計が税込の合計。消費税 = 税込の合計 × 10 ÷ 110(1 円未満切り捨て)、税抜の合計 = 税込の合計 − 消費税。</li>
+<li>源泉ありのとき、対象額 = 税抜の合計(請求書で報酬額と消費税が区分されている前提)。<a href="/gensen-choshu.html">報酬の源泉徴収税額の計算</a>と同じ式: 対象額が 100 万円以下は 対象額 × 10.21%、100 万円を超える部分は (対象額 − 100 万円) × 20.42% + 102,100 円。1 円未満切り捨て。</li>
+<li>振込額 = 税込の合計 − 源泉徴収税額。</li>
+</ul>
+<p class="note">源泉の式の出典: 国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm" rel="noopener">タックスアンサー No.2795「原稿料や講演料等を支払ったとき」</a>(2026-12-22 に確認)。最新の内容は出典ページで確認してください。</p>
+<p class="note">この計算は式を当てはめるだけの目安です。報酬が源泉徴収の対象かどうか、請求書の書き方、プラットフォーム手数料や経費の扱いは判定しません。納付・確定申告・インボイス・税務の判断は、支払者・税務署・税理士に確認してください。税務・会計の助言でもありません。特急や修正の料金の決め方(相場)は載せていません。ご自身の価格表で決めてください。</p>
+
+<h2>関連ページ</h2>
+<ul>
+<li><a href="/commission-tanka.html">コミッション・依頼の時間単価の計算(依頼料 ÷ 作業時間)</a></li>
+<li><a href="/gensen-choshu.html">報酬の源泉徴収税額の計算(100万円以下 10.21%・超える部分 20.42%)</a></li>
+<li><a href="/genko-pace.html">原稿の締切までの必要ペース計算</a></li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+function parseYen(s){
+  s=String(s==null?"":s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s円、]/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d{1,12}$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseInt(s,10),ok:true};
+}
+function div10000(n){return (n-n%10000)/10000;}
+function gensen(a){
+  if(a<=1000000)return div10000(a*1021);
+  return div10000((a-1000000)*2042)+102100;
+}
+function parseYen9(s){var r=parseYen(s);if(r.ok&&r.v>999999999)return {empty:false,v:0,ok:false};return r;}
+function parseCnt(s){
+  s=String(s==null?"":s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s回、]/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d{1,2}$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseInt(s,10),ok:true};
+}
+function parseRate(s){
+  s=String(s==null?"":s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/．/g,".");
+  s=s.replace(/[%％\s]/g,"");
+  if(s==="")return {empty:true,bp:0,ok:true};
+  var m=/^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(s);
+  if(!m)return {empty:false,bp:0,ok:false};
+  var f=(m[2]||"");while(f.length<2)f+="0";
+  return {empty:false,bp:parseInt(m[1],10)*100+parseInt(f,10),ok:true};
+}
+function calc(i){
+  var bad=[];
+  var b=parseYen9(i.base);if(!b.ok)bad.push("基本料金");
+  var opts=[],os=0,k;
+  var list=i.opts||[];
+  if(list.length>10)bad.push("オプションは最大 10 行");
+  for(k=0;k<list.length&&k<10;k++){
+    var o=parseYen9(list[k].amt);
+    if(!o.ok)bad.push("オプション "+(k+1)+" 行目の金額");
+    else if(!o.empty){opts.push({name:String(list[k].name==null?"":list[k].name).slice(0,40),amt:o.v});os+=o.v;}
+  }
+  var r=parseRate(i.rush);if(!r.ok)bad.push("特急の割増率");
+  var fr=parseCnt(i.free);if(!fr.ok)bad.push("無料の修正回数");
+  var xf=parseYen9(i.xfee);if(!xf.ok)bad.push("追加の修正の料金");
+  var xc=parseCnt(i.xcnt);if(!xc.ok)bad.push("想定する修正の回数");
+  if(bad.length)return {ok:false,bad:bad,status:"入力エラー"};
+  if(b.empty&&opts.length===0)return {ok:true,bad:[],status:"入力待ち"};
+  var sub0=b.v+os;
+  var rush=Math.floor(sub0*r.bp/10000);
+  var xt=Math.max(0,xc.v-fr.v);
+  var extra=xt*xf.v;
+  var sum=sub0+rush+extra;
+  var excl,tax,incl;
+  if(i.mode==="incl"){incl=sum;tax=Math.floor(sum/11);excl=sum-tax;}
+  else{excl=sum;tax=Math.floor(sum/10);incl=sum+tax;}
+  var yes=i.gen==="yes";
+  var g=yes?gensen(excl):0;
+  return {ok:true,bad:[],status:"計算済み",base:b.v,opts:opts,optSum:os,sub0:sub0,rate:r.bp,rush:rush,extraTimes:xt,extra:extra,excl:excl,tax:tax,incl:incl,gen:yes,gensen:g,net:incl-g,
+    formula:yes?(excl<=1000000?"100万円以下: 税抜の合計 × 10.21%(1円未満切り捨て)":"100万円超: (税抜の合計 − 100万円) × 20.42% + 102,100円(1円未満切り捨て)"):"源泉なし"};
+}
+function fmt(x,u){return x===""||x==null?"—":x.toLocaleString("ja-JP")+(u||"");}
+var MAXOPT=10;
+function syncAdd(){document.getElementById("cm-add").disabled=document.getElementById("cm-opts").children.length>=MAXOPT;}
+function addRow(name,amt){
+  var box=document.getElementById("cm-opts");
+  if(box.children.length>=MAXOPT)return;
+  var d=document.createElement("div");d.className="orow";
+  var n=document.createElement("input");n.type="text";n.className="on";n.placeholder="名前(例: 背景)";n.value=name||"";n.setAttribute("aria-label","オプションの名前");
+  var a=document.createElement("input");a.type="text";a.className="oa";a.setAttribute("inputmode","numeric");a.placeholder="金額(円)";a.value=amt||"";a.setAttribute("aria-label","オプションの金額");
+  var x=document.createElement("button");x.type="button";x.textContent="削除";
+  x.addEventListener("click",function(){box.removeChild(d);syncAdd();render();});
+  d.appendChild(n);d.appendChild(a);d.appendChild(x);box.appendChild(d);syncAdd();
+}
+function rowOf(label,val){
+  var tr=document.createElement("tr");var th=document.createElement("th");var td=document.createElement("td");
+  th.textContent=label;td.textContent=val;tr.appendChild(th);tr.appendChild(td);return tr;
+}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var opts=[];var rows=document.getElementById("cm-opts").children;
+  for(var k=0;k<rows.length;k++){var ins=rows[k].getElementsByTagName("input");opts.push({name:ins[0].value,amt:ins[1].value});}
+  var o=calc({mode:g("cm-mode"),base:g("cm-base"),opts:opts,rush:g("cm-rush"),free:g("cm-free"),xfee:g("cm-xfee"),xcnt:g("cm-xcnt"),gen:g("cm-gen")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  var tb=document.getElementById("cm-rows");while(tb.firstChild)tb.removeChild(tb.firstChild);
+  var cd=o.ok&&o.status==="計算済み";
+  if(cd){
+    tb.appendChild(rowOf("基本料金",fmt(o.base," 円")));
+    for(var j=0;j<o.opts.length;j++)tb.appendChild(rowOf("オプション: "+(o.opts[j].name||"(名前なし)"),fmt(o.opts[j].amt," 円")));
+    tb.appendChild(rowOf("特急の加算("+(o.rate/100)+"%)",fmt(o.rush," 円")));
+    tb.appendChild(rowOf("追加の修正("+o.extraTimes+" 回分)",fmt(o.extra," 円")));
+  }
+  s("cm-sub",cd?fmt(o.excl," 円"):"—");s("cm-tax",cd?fmt(o.tax," 円"):"—");s("cm-total",cd?fmt(o.incl," 円"):"—");
+  s("cm-gensen",cd?(o.gen?fmt(o.gensen," 円"):"源泉なし"):"—");s("cm-net",cd?fmt(o.net," 円"):"—");s("cm-formula",cd?o.formula:"—");
+  var m;
+  if(!o.ok){m="読めない項目があります(円・回は整数、割増率は小数 2 桁まで): "+o.bad.join("、");}
+  else if(o.status==="入力待ち"){m="基本料金かオプションの金額を入れてください。";}
+  else{m="税込の見積は "+fmt(o.incl," 円")+(o.gen?"、源泉徴収税額は "+fmt(o.gensen," 円")+"、振込額(手取り)は "+fmt(o.net," 円"):"、源泉なしの振込額は "+fmt(o.net," 円"))+" です(目安。源泉の対象かどうかは支払者・税務署に確認してください)。";}
+  s("cm-msg",m);
+}
+if(typeof document!=="undefined"){
+  addRow("背景","10000");
+  document.getElementById("cm-add").addEventListener("click",function(){addRow("","");render();});
+  document.getElementById("f").addEventListener("input",render);render();
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,gensen:gensen};}
+</script>
+</body>
+</html>
