@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コミッション・依頼の時間単価の計算(依頼料÷作業時間)(無料・ブラウザ内で動作)</title>
+<meta name="description" content="依頼料(見積額)と作業時間を入れると、実質の時間単価(円/時)がその場で出る無料の計算ページ。イラスト・創作のコミッション向け。入力はこの端末の中だけで処理され、送信されません。">
+<link rel="canonical" href="https://k-okamoto213.github.io/commission-tanka.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/commission-tanka.html">
+<meta property="og:title" content="コミッション・依頼の時間単価の計算(無料)">
+<meta property="og:description" content="依頼料÷作業時間で実質の時間単価を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"コミッション・依頼の時間単価の計算","url":"https://k-okamoto213.github.io/commission-tanka.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"依頼料と作業時間から、実質の時間単価を計算する無料のページ。","datePublished":"2026-12-21","dateModified":"2026-12-21","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"コミッション・依頼の時間単価の計算","item":"https://k-okamoto213.github.io/commission-tanka.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:44em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input{font-size:1em;padding:.25em;width:10em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #bbb;padding:.3em .7em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#ct-msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; コミッション・依頼の時間単価の計算</p>
+<h1>コミッション・依頼の時間単価の計算(依頼料 ÷ 作業時間)</h1>
+<p>イラスト・創作などの依頼(コミッション)の依頼料と、実際にかかった作業時間を入れると、「1 時間あたりいくらの仕事だったか」が出ます。計算はこのページの中(ブラウザ)だけで行い、入力した数字は送信・保存しません。広告・計測もありません。</p>
+
+<h2 id="nyuryoku">入力(例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>依頼料(見積額・受け取る予定の額。円) <input id="ct-amt" type="text" inputmode="decimal" value="30000"></label>
+<label>作業時間(実際にかかった時間の合計。時間) <input id="ct-hrs" type="text" inputmode="decimal" value="12.5"></label>
+<label>うち修正・やり直しにかかった時間(任意。時間) <input id="ct-rev" type="text" inputmode="decimal" value="2"></label>
+<label>見積のときに見込んだ時間(任意。時間) <input id="ct-est" type="text" inputmode="decimal" value="10"></label>
+<label>目標の時間単価(任意。円/時) <input id="ct-target" type="text" inputmode="decimal" value="3000"></label>
+<label>依頼料から差し引く手数料率(任意。自分で調べた率を % で。空なら差し引かない) <input id="ct-fee" type="text" inputmode="decimal" value=""> %</label>
+</form>
+
+<h2>結果</h2>
+<p id="ct-msg" aria-live="polite"></p>
+<table>
+<tr><th>実質の時間単価(依頼料 ÷ 作業時間)</th><td id="ct-rate"></td></tr>
+<tr><th>目標との差(時間単価 − 目標)</th><td id="ct-gap"></td></tr>
+<tr><th>判定</th><td id="ct-status"></td></tr>
+<tr><th>見積との差(作業時間 − 見積時間。正なら見積超過)</th><td id="ct-diff"></td></tr>
+<tr><th>修正にかかった時間</th><td id="ct-revout"></td></tr>
+<tr><th>手数料を差し引いた場合の時間単価(率を入れたときだけ)</th><td id="ct-feerate"></td></tr>
+</table>
+
+<h2>計算の式</h2>
+<ul>
+<li>実質の時間単価 = 依頼料 ÷ 作業時間(作業時間が 0 のときは出さない)</li>
+<li>目標との差 = 実質の時間単価 − 目標の時間単価</li>
+<li>判定 = 依頼料が空なら「受注額入力待ち」、作業時間が 0 なら「記録待ち」、時間単価が目標以上なら「目標以上」、未満なら「目標未満」(算術の表示で、価格の適否を示すものではありません)</li>
+<li>見積との差 = 作業時間 − 見積時間(作業時間があり、見積時間を入れたときだけ)</li>
+<li>手数料を差し引いた時間単価 = 依頼料 × (1 − 手数料率 ÷ 100) ÷ 作業時間(率は利用者が入れたものをそのまま使います。このページは特定のサービスの手数料率を前提にしていません)</li>
+</ul>
+<p class="note">この計算は入れた依頼料を入れた作業時間で割るだけの目安です。税・消費税・源泉徴収・社会保険・材料費などの経費、入金の時期、記録していない打ち合わせや準備の時間は反映しません。手取りや税務上の所得を意味せず、税務・会計・価格設定の助言ではありません。料金の相場を示すものでもありません。</p>
+
+<h2>関連ページ</h2>
+<ul>
+<li><a href="https://k-okamoto213.github.io/invoice-soft-hikaku/jikan-tanka.html#nyuryoku">時間単価・見積の逆算(複数の案件をまとめて計算。無料の簡易版 Excel・ODS つき)</a></li>
+<li><a href="/doujin-itaku-tesuryo.html">同人誌の委託・通販の手数料を比べる(BOOTH・とらのあな・メロンブックス)</a></li>
+<li><a href="/genko-pace.html">原稿の締切までの必要ペース計算</a></li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+function parseNum(s){
+  s=String(s==null?"":s).replace(/[０-９．]/g,function(c){return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s円時間%]/g,"").replace(/、/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d+(\.\d+)?$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseFloat(s),ok:true};
+}
+function calc(i){
+  var a=parseNum(i.amt),h=parseNum(i.hrs),r=parseNum(i.rev),e=parseNum(i.est),t=parseNum(i.target),f=parseNum(i.fee);
+  var bad=[];
+  [["依頼料",a],["作業時間",h],["修正時間",r],["見積時間",e],["目標",t],["手数料率",f]].forEach(function(p){if(!p[1].ok)bad.push(p[0]);});
+  var hours=h.v,rate="",gap="",diff="",feeRate="",status;
+  if(a.empty)status="受注額入力待ち";else if(!(hours>0))status="記録待ち";else{
+    rate=a.v/hours;gap=rate-t.v;status=rate>=t.v?"目標以上":"目標未満";
+    if(!f.empty&&f.ok)feeRate=a.v*(1-f.v/100)/hours;
+  }
+  if(!e.empty&&hours>0)diff=hours-e.v;
+  return {ok:bad.length===0,bad:bad,hours:hours,rev:r.v,diff:diff,rate:rate,gap:gap,status:status,feeRate:feeRate,feeOver:(!f.empty&&f.v>100)};
+}
+function fmt(x,u){return x===""?"—":(Math.round(x*100)/100).toLocaleString("ja-JP")+(u||"");}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({amt:g("ct-amt"),hrs:g("ct-hrs"),rev:g("ct-rev"),est:g("ct-est"),target:g("ct-target"),fee:g("ct-fee")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("ct-rate",fmt(o.rate," 円/時"));s("ct-gap",fmt(o.gap," 円/時"));s("ct-status",o.status);
+  s("ct-diff",fmt(o.diff," 時間"));s("ct-revout",fmt(o.rev," 時間"));s("ct-feerate",fmt(o.feeRate," 円/時"));
+  var m;
+  if(!o.ok){m="読めない項目があります(数字で入れてください): "+o.bad.join("、");}
+  else if(o.feeOver){m="手数料率が 100% を超えています。入力を確認してください。";}
+  else if(o.status==="受注額入力待ち"){m="依頼料を入れてください。";}
+  else if(o.status==="記録待ち"){m="作業時間を入れてください。";}
+  else{m="入れた数字では、1 時間あたり "+fmt(o.rate," 円")+" の依頼でした。";}
+  s("ct-msg",m);
+}
+if(typeof document!=="undefined"){document.getElementById("f").addEventListener("input",render);render();}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,parseNum:parseNum};}
+</script>
+</body>
+</html>
