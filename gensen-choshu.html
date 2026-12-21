@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>報酬の源泉徴収税額の計算(10.21%・100万円超は20.42%)(無料・ブラウザ内で動作)</title>
+<meta name="description" content="原稿料・イラスト料などの報酬額を入れると、源泉徴収税額(100万円以下は10.21%、超える部分は20.42%)と差引の振込額がその場で出る無料の計算ページ。国税庁タックスアンサー No.2795 の式。入力は送信されません。">
+<link rel="canonical" href="https://k-okamoto213.github.io/gensen-choshu.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/gensen-choshu.html">
+<meta property="og:title" content="報酬の源泉徴収税額の計算(無料)">
+<meta property="og:description" content="報酬額から源泉徴収税額と差引の振込額を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"報酬の源泉徴収税額の計算","url":"https://k-okamoto213.github.io/gensen-choshu.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"報酬額から、源泉徴収税額と差引の振込額を計算する無料のページ。","datePublished":"2026-12-22","dateModified":"2026-12-22","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"報酬の源泉徴収税額の計算","item":"https://k-okamoto213.github.io/gensen-choshu.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:44em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input,select{font-size:1em;padding:.25em}input{width:10em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #bbb;padding:.3em .7em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#gs-msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; 報酬の源泉徴収税額の計算</p>
+<h1>報酬の源泉徴収税額の計算(原稿料・イラスト料など)</h1>
+<p>報酬の額を入れると、国税庁が公開している式で源泉徴収税額と、差し引いた後の振込額が出ます。計算はこのページの中(ブラウザ)だけで行い、入力した数字は送信・保存しません。広告・計測もありません。</p>
+<p class="note">どの報酬が源泉徴収の対象かは、このページでは判定しません。対象かどうかは、支払う側・税務署に確認してください。</p>
+
+<h2 id="nyuryoku">入力(例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>消費税の扱い
+<select id="gs-mode">
+<option value="incl">報酬額に消費税を含めた 1 つの金額で請求(税込)</option>
+<option value="excl">報酬額と消費税額を分けて請求書に書く(税抜 + 税額)</option>
+</select></label>
+<label>報酬額(円。上で「税込」なら税込の金額、「税抜 + 税額」なら税抜の金額。1 回の支払いごと) <input id="gs-amt" type="text" inputmode="numeric" value="150000"></label>
+<label>消費税額(円。「税抜 + 税額」のときだけ使う。請求書に報酬額と区分して書いた額) <input id="gs-tax" type="text" inputmode="numeric" value="15000"></label>
+</form>
+
+<h2>結果</h2>
+<p id="gs-msg" aria-live="polite"></p>
+<table>
+<tr><th>源泉徴収の対象とした金額</th><td id="gs-base"></td></tr>
+<tr><th>源泉徴収税額(所得税および復興特別所得税)</th><td id="gs-gensen"></td></tr>
+<tr><th>差引の振込額(受け取る額)</th><td id="gs-net"></td></tr>
+<tr><th>使った式</th><td id="gs-formula"></td></tr>
+</table>
+
+<h2>計算の式(国税庁の公開の式)</h2>
+<ul>
+<li>支払金額(源泉徴収の対象となる金額)が 100 万円以下: 支払金額 × 10.21%</li>
+<li>100 万円を超える: (支払金額 − 100 万円) × 20.42% + 102,100 円</li>
+<li>求めた税額に 1 円未満の端数があるときは切り捨て。</li>
+<li>報酬額の中に消費税等の額が含まれている場合は、原則として消費税等の額を含めた金額が対象。請求書等で報酬額と消費税等の額が明確に区分されているときは、報酬額のみを対象としても差し支えない、とされています。このページは「税抜 + 税額」を選んだときに税抜の報酬額を対象とします。</li>
+<li>差引の振込額 = 税込の場合: 報酬額 − 源泉徴収税額 / 税抜 + 税額の場合: 報酬額 + 消費税額 − 源泉徴収税額</li>
+</ul>
+<p class="note">出典: 国税庁 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2795.htm" rel="noopener">タックスアンサー No.2795「原稿料や講演料等を支払ったとき」</a>(令和8年4月1日現在法令等と記載。2026-12-22 に確認)。同ページは、令和9年分以後は税の名称が「所得税、防衛特別所得税および復興特別所得税」になると記しています。最新の内容は出典ページで確認してください。</p>
+<p class="note">この計算は式を当てはめるだけの目安です。報酬が源泉徴収の対象かどうか、1 回の支払いの区切り方、旅費・実費の扱い、賞金・謝金の少額の取扱いなどは判定しません。請求書の書き方・納付・確定申告・税務の判断は、支払者・税務署・税理士に確認してください。税務・会計の助言でもありません。手取りから請求額を逆算する機能はありません。</p>
+
+<h2>関連ページ</h2>
+<ul>
+<li><a href="/commission-tanka.html">コミッション・依頼の時間単価の計算(依頼料 ÷ 作業時間)</a></li>
+<li><a href="/doujin-itaku-tesuryo.html">同人誌の委託・通販の手数料を比べる(BOOTH・とらのあな・メロンブックス)</a></li>
+<li><a href="/genko-pace.html">原稿の締切までの必要ペース計算</a></li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+function parseYen(s){
+  s=String(s==null?"":s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s円、]/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d{1,12}$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseInt(s,10),ok:true};
+}
+function div10000(n){return (n-n%10000)/10000;}
+function gensen(a){
+  if(a<=1000000)return div10000(a*1021);
+  return div10000((a-1000000)*2042)+102100;
+}
+function calc(i){
+  var excl=i.mode==="excl";
+  var a=parseYen(i.amt),t=parseYen(i.tax);
+  var bad=[];
+  if(!a.ok)bad.push("報酬額");
+  if(excl&&!t.ok)bad.push("消費税額");
+  if(bad.length||a.empty)return {ok:bad.length===0,bad:bad,status:bad.length?"入力エラー":"入力待ち",base:"",tax:"",net:"",formula:""};
+  var tx=excl?t.v:0;
+  var g=gensen(a.v);
+  return {ok:true,bad:[],status:"計算済み",base:a.v,tax:g,net:a.v+tx-g,formula:a.v<=1000000?"100万円以下: 対象額 × 10.21%(1円未満切り捨て)":"100万円超: (対象額 − 100万円) × 20.42% + 102,100円(1円未満切り捨て)"};
+}
+function fmt(x,u){return x===""?"—":x.toLocaleString("ja-JP")+(u||"");}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({mode:g("gs-mode"),amt:g("gs-amt"),tax:g("gs-tax")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("gs-base",fmt(o.base," 円"));s("gs-gensen",fmt(o.tax," 円"));s("gs-net",fmt(o.net," 円"));s("gs-formula",o.formula===""?"—":o.formula);
+  var m;
+  if(!o.ok){m="読めない項目があります(円の整数で入れてください): "+o.bad.join("、");}
+  else if(o.status==="入力待ち"){m="報酬額を入れてください。";}
+  else{m="入れた数字では、源泉徴収税額は "+fmt(o.tax," 円")+"、差引の振込額は "+fmt(o.net," 円")+" です(目安。対象かどうかは支払者・税務署に確認してください)。";}
+  s("gs-msg",m);
+}
+if(typeof document!=="undefined"){document.getElementById("f").addEventListener("input",render);render();}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,parseYen:parseYen};}
+</script>
+</body>
+</html>
