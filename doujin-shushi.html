@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同人誌・グッズの頒布 収支と損益分岐の計算(無料・ブラウザ内で動作)</title>
+<meta name="description" content="印刷費・刷り部数・頒布価格・委託手数料・イベント参加費を入れると、損益分岐の部数と利益がその場で出る無料の計算ページ。入力はこの端末の中だけで処理され、送信されません。簡易版の Excel・ODS シート付き。">
+<link rel="canonical" href="https://k-okamoto213.github.io/doujin-shushi.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/doujin-shushi.html">
+<meta property="og:title" content="同人誌・グッズの頒布 収支と損益分岐の計算(無料)">
+<meta property="og:description" content="印刷費・部数・価格・委託手数料・参加費から損益分岐の部数と利益を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"同人誌・グッズの頒布 収支と損益分岐の計算","url":"https://k-okamoto213.github.io/doujin-shushi.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"印刷費・刷り部数・頒布価格・委託手数料・イベント参加費から損益分岐の部数と利益を計算する無料のページ。","datePublished":"2026-12-21","dateModified":"2026-12-21","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"頒布 収支と損益分岐の計算","item":"https://k-okamoto213.github.io/doujin-shushi.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:44em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input{font-size:1em;padding:.25em;width:9em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #bbb;padding:.3em .7em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; 頒布 収支と損益分岐の計算</p>
+<h1>同人誌・グッズの頒布 収支と損益分岐の計算</h1>
+<p>印刷費・刷り部数・頒布価格・委託手数料・イベント参加費を入れると、「何部売れば元が取れるか」と利益が出ます。計算はこのページの中(ブラウザ)だけで行い、入力した数字はどこにも送られません。広告・計測もありません。</p>
+
+<h2>入力(金額は円、例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>印刷費の総額 <input id="print" type="number" min="0" step="1" value="60000"> 円</label>
+<label>刷り部数 <input id="copies" type="number" min="0" step="1" value="100"> 部</label>
+<label>頒布価格(1 部) <input id="price" type="number" min="0" step="1" value="800"> 円</label>
+<label>委託・販売サービスの手数料率(手売りだけなら 0) <input id="rate" type="number" min="0" max="100" step="0.1" value="0"> %</label>
+<label>イベント参加費・その他の経費 <input id="event" type="number" min="0" step="1" value="8000"> 円</label>
+<label>見込みの頒布数(任意。空なら「完売」だけ表示) <input id="expect" type="number" min="0" step="1" value="60"> 部</label>
+</form>
+
+<h2>結果</h2>
+<p id="msg" aria-live="polite"></p>
+<table>
+<tr><th>1 部あたりの手数料</th><td id="r_fee"></td></tr>
+<tr><th>1 部あたりの手取り</th><td id="r_net"></td></tr>
+<tr><th>固定費の合計(印刷費+経費)</th><td id="r_fixed"></td></tr>
+<tr><th>損益分岐の部数</th><td id="r_be"></td></tr>
+<tr><th>完売した場合の利益</th><td id="r_full"></td></tr>
+<tr><th>見込みの頒布数での利益</th><td id="r_exp"></td></tr>
+</table>
+
+<h2>計算の式</h2>
+<ul>
+<li>1 部あたりの手数料 = 頒布価格 × 手数料率(1 円未満は切り上げ)</li>
+<li>1 部あたりの手取り = 頒布価格 − 1 部あたりの手数料</li>
+<li>固定費の合計 = 印刷費の総額 + イベント参加費・その他の経費(売れ残りの分の印刷費も費用に含みます)</li>
+<li>損益分岐の部数 = 固定費の合計 ÷ 1 部あたりの手取り(切り上げ)</li>
+<li>利益 = 頒布数 × 1 部あたりの手取り − 固定費の合計</li>
+</ul>
+<p class="note">この計算は目安です。手数料率・固定額・送料の扱いは販売サービスやイベントごとに違い、変わることもあるため、現行の条件は各公式の案内で確認してください。売上や利益を約束するものではありません。税務・法務の助言ではなく、確定申告での扱いは国税庁の案内や専門家にご確認ください。</p>
+
+<h2>無料の簡易版シート(Excel・LibreOffice)</h2>
+<p>同じ計算を表計算ソフトで行う、1 枚だけの簡易版です。マクロなし・数式のみで、同じ数字を入れると上の結果と一致する検算つきです。</p>
+<ul>
+<li><a href="/files/doujin-shushi-simple.xlsx">doujin-shushi-simple.xlsx</a>(Excel)</li>
+<li><a href="/files/doujin-shushi-simple.ods">doujin-shushi-simple.ods</a>(LibreOffice)</li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+function calc(i){
+  var p=+i.price||0,c=+i.print||0,n=+i.copies||0,r=+i.rate||0,e=+i.event||0;
+  var fee=Math.ceil(Math.round(p*r*1000)/100000);
+  var net=p-fee,fixed=c+e;
+  var be=net>0?Math.ceil(fixed/net):null;
+  var ex=(i.expect===""||i.expect==null)?null:+i.expect;
+  return {fee:fee,net:net,fixed:fixed,be:be,copies:n,full:n*net-fixed,exp:ex==null?null:ex*net-fixed};
+}
+function yen(x){return x==null?"—":(x<0?"−":"")+Math.abs(x).toLocaleString("ja-JP")+" 円";}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({print:g("print"),copies:g("copies"),price:g("price"),rate:g("rate"),event:g("event"),expect:g("expect")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("r_fee",yen(o.fee));s("r_net",yen(o.net));s("r_fixed",yen(o.fixed));
+  s("r_be",o.be==null?"—(1 部あたりの手取りが 0 円以下)":o.be.toLocaleString("ja-JP")+" 部");
+  s("r_full",yen(o.full));s("r_exp",yen(o.exp));
+  var m;
+  if(o.be==null){m="手取りが 0 円以下のため、損益分岐は計算できません。";}
+  else if(o.be<=o.copies){m="損益分岐は "+o.be.toLocaleString("ja-JP")+" 部。刷り部数 "+o.copies.toLocaleString("ja-JP")+" 部の範囲で元が取れます。";}
+  else{m="損益分岐は "+o.be.toLocaleString("ja-JP")+" 部で、刷り部数 "+o.copies.toLocaleString("ja-JP")+" 部を超えます。完売しても赤字です。";}
+  s("msg",m);
+}
+document.getElementById("f").addEventListener("input",render);render();
+</script>
+</body>
+</html>
