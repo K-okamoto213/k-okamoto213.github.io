@@ -53,7 +53,34 @@ table{border-collapse:collapse;margin:1em 0;font-size:.95em}td,th{border:1px sol
 <tr class="src"><td>1,000円</td><td>101円</td><td>899円</td><td>10.1%</td><td><a href="https://booth.pixiv.help/hc/ja/articles/115004576874" rel="noopener">式の出典: BOOTHヘルプ</a>(確認 2026-12-21)</td></tr>
 </table>
 <p>BOOTH は「固定 45円」があるため、安い本ほど手数料率が高くなります。収支計算ページの「手数料率」には、上表の最右列(価格ごとの率)を入れると近い値が出ます。とらのあな委託(30%)なら 30 を入れます。</p>
-<p><a href="/doujin-shushi.html">→ 手数料率・印刷費・参加費を入れて損益分岐を計算する(無料)</a></p>
+<h2 id="nyuryoku">入力: 頒布価格と部数から、BOOTH・とらのあな・メロンブックスの手数料と手取りを比べる</h2>
+<p>数字を入れると、このページの中(ブラウザ)だけで計算します。入力は送信・保存しません。例の数字は架空です。手数料率は上の表の値を初期値にしてあり、変更した場合は入れた値で計算します(公式の改定や、コース・条件の違いに合わせて書き換えられます)。</p>
+<form id="f" onsubmit="return false">
+<label>頒布価格(1 部あたり。円) <input id="it-price" type="text" inputmode="decimal" value="800"></label>
+<label>頒布する部数 <input id="it-n" type="text" inputmode="decimal" value="100"></label>
+<label>BOOTH のサービス利用料率(%) <input id="it-brate" type="text" inputmode="decimal" value="5.6"></label>
+<label>BOOTH の固定額(1 部あたり。円) <input id="it-bfix" type="text" inputmode="decimal" value="45"></label>
+<label>BOOTH の売上の振込 <select id="it-pay"><option value="bank">銀行振込(30,000円未満 200円 / 以上 300円)</option><option value="paypal">PayPal(振込手数料なし)</option></select></label>
+<label>とらのあなの委託販売手数料率(%) <input id="it-trate" type="text" inputmode="decimal" value="30"></label>
+<label>メロンブックス サークルコネクトの還元率(%) <input id="it-mrate" type="text" inputmode="decimal" value="80"></label>
+</form>
+<p id="it-msg" aria-live="polite"></p>
+<table>
+<tr><th>委託先</th><th>手数料(合計)</th><th>手取り(合計)</th><th>一部あたりの手取り</th></tr>
+<tr><th>BOOTH(ダウンロード・自宅発送。送料なしとする)</th><td id="it-bfee"></td><td id="it-bnet"></td><td id="it-bper"></td></tr>
+<tr><th>とらのあな(委託)</th><td id="it-tfee"></td><td id="it-tnet"></td><td id="it-tper"></td></tr>
+<tr><th>メロンブックス(サークルコネクト)</th><td id="it-mfee"></td><td id="it-mnet"></td><td id="it-mper"></td></tr>
+</table>
+<h3>計算の式</h3>
+<ul>
+<li>BOOTH の手数料 =(頒布価格 × 利用料率 + 固定額)を 1 部ごとに小数点以下切り上げ × 部数 + 振込手数料。表の式「価格 × 5.6% + 45円(小数点以下切り上げ)」の当てはめです(商品価格 0 円の無料配布は手数料が発生しないので、価格 0 のときは 0 とします)</li>
+<li>BOOTH の振込手数料(銀行振込)= 手数料を引いた受取金額が 30,000円未満なら 200円、30,000円以上なら 300円(受取金額が 0 のときは 0 円)。PayPal は 0 円。振込は 1 回にまとめて受け取る前提で、受取の回数が増えるとその分増えます。「受取金額」は手数料を引いた後の金額として扱っています</li>
+<li>とらのあなの手数料 = 頒布価格 × 手数料率 × 部数(本体価格・税抜を基準。表の例「本体価格 1,000円 → 手数料 300円」と同じ式)</li>
+<li>メロンブックス(サークルコネクト)の手数料 = 頒布価格 ×(100% − 還元率)× 部数(還元率 80% または 60%)。紙の委託の掛率は公式で確認できていないため入れていません</li>
+<li>手取り = 頒布価格 × 部数 − 手数料。1 部あたりの手取り = 手取り ÷ 部数(部数が 0 のときは出さない)</li>
+</ul>
+<p class="note">この計算は表の式を当てはめるだけの目安です。売上や利益を約束するものではなく、税務・会計の助言でもありません(確定申告での扱いは国税庁の案内や専門家へ)。印刷費・納品の送料・倉庫や返本の手数料・消費税の扱い・端数の処理は反映しません。3 社は売り方(通販・電子配信・書店委託)も条件も違うので、手取りの大小だけでなく、読者の届き方も含めて選んでください。実際の受取額は各社の明細で確認してください。</p>
+<p><a href="/doujin-shushi.html">→ 印刷費・刷り部数・参加費まで入れて損益分岐を計算する(無料)</a></p>
 <h2>関連ページ</h2>
 <ul>
 <li><a href="/doujin-shushi.html">同人誌・グッズの頒布 収支と損益分岐の計算(無料)</a> — 手数料率や参加費を入れて、損益分岐の部数と利益を出す。</li>
@@ -62,5 +89,56 @@ table{border-collapse:collapse;margin:1em 0;font-size:.95em}td,th{border:1px sol
 <li><a href="/">公開サイト一覧</a></li>
 </ul>
 <p class="note">広告・計測はありません。この表は公式ページの記載を引用して整理したもので、各社・各イベントの公式の案内に代わるものではありません。条件は変わるため、申込み・出品の前に必ず出典の公式ページで現行の内容を確認してください。売上や利益を約束するものではなく、税務・法務の助言でもありません(確定申告での扱いは国税庁の案内や専門家へ)。</p>
+<script>
+function parseNum(s){
+  s=String(s==null?"":s).replace(/[０-９．]/g,function(c){return c==="．"?".":String.fromCharCode(c.charCodeAt(0)-65248);});
+  s=s.replace(/[,\s円部%％]/g,"").replace(/、/g,"");
+  if(s==="")return {empty:true,v:0,ok:true};
+  if(!/^\d+(\.\d+)?$/.test(s))return {empty:false,v:0,ok:false};
+  return {empty:false,v:parseFloat(s),ok:true};
+}
+function ceilR(x){return Math.ceil(Math.round(x*1e6)/1e6);}
+function calc(i){
+  var p=parseNum(i.price),n=parseNum(i.n),br=parseNum(i.brate),bf=parseNum(i.bfix),tr=parseNum(i.trate),mr=parseNum(i.mrate);
+  var bad=[];
+  [["頒布価格",p],["部数",n],["BOOTH 利用料率",br],["BOOTH 固定額",bf],["とらのあな手数料率",tr],["メロンブックス還元率",mr]].forEach(function(q){if(!q[1].ok)bad.push(q[0]);});
+  [["BOOTH 利用料率",br],["とらのあな手数料率",tr],["メロンブックス還元率",mr]].forEach(function(q){if(q[1].ok&&q[1].v>100)bad.push(q[0]+"(100 以下)");});
+  var pay=i.pay==="paypal"?"paypal":"bank";
+  var sales=p.v*n.v;
+  var unitFee=p.v>0?ceilR(p.v*br.v/100+bf.v):0;
+  var bfee0=unitFee*n.v;
+  var recv=sales-bfee0;
+  var payFee=pay==="paypal"||recv<=0?0:(recv<30000?200:300);
+  var bfee=bfee0+payFee;
+  var tfee=p.v*tr.v/100*n.v;
+  var mfee=p.v*(100-mr.v)/100*n.v;
+  var per=function(net){return n.v>0?net/n.v:null;};
+  var bnet=sales-bfee,tnet=sales-tfee,mnet=sales-mfee;
+  return {ok:bad.length===0,bad:bad,sales:sales,bfee:bfee,bnet:bnet,bper:per(bnet),tfee:tfee,tnet:tnet,tper:per(tnet),mfee:mfee,mnet:mnet,mper:per(mnet),payFee:payFee,priceEmpty:p.empty};
+}
+function yen(x){return x==null?"—":(x<0?"−":"")+(Math.round(Math.abs(x)*100)/100).toLocaleString("ja-JP")+" 円";}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({price:g("it-price"),n:g("it-n"),brate:g("it-brate"),bfix:g("it-bfix"),pay:g("it-pay"),trate:g("it-trate"),mrate:g("it-mrate")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("it-bfee",yen(o.bfee));s("it-bnet",yen(o.bnet));s("it-bper",yen(o.bper));
+  s("it-tfee",yen(o.tfee));s("it-tnet",yen(o.tnet));s("it-tper",yen(o.tper));
+  s("it-mfee",yen(o.mfee));s("it-mnet",yen(o.mnet));s("it-mper",yen(o.mper));
+  var m;
+  if(!o.ok){m="読めない項目があります(数字で入れてください): "+o.bad.join("、");}
+  else if(o.priceEmpty){m="頒布価格を入れてください。";}
+  else{
+    var a=[["BOOTH",o.bnet],["とらのあな",o.tnet],["メロンブックス",o.mnet]];
+    a.sort(function(x,y){return y[1]-x[1];});
+    m="この条件では手取りが多い順に "+a.map(function(x){return x[0]+" "+yen(x[1]);}).join("、")+" です。";
+  }
+  s("it-msg",m);
+}
+if(typeof document!=="undefined"){
+  document.getElementById("f").addEventListener("input",render);
+  render();
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={calc:calc,parseNum:parseNum};}
+</script>
 </body>
 </html>
