@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原稿の締切までの必要ペース計算(1日あたり何文字・何ページ)(無料・ブラウザ内で動作)</title>
+<meta name="description" content="目標の文字数・ページ数、いまの量、締切日を入れると、残りと「1日あたりに必要な量」がその場で出る無料の計算ページ。入力はこの端末の中だけで処理され、送信されません。簡易版の Excel・ODS シート付き。">
+<link rel="canonical" href="https://k-okamoto213.github.io/genko-pace.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="公開サイト一覧">
+<meta property="og:url" content="https://k-okamoto213.github.io/genko-pace.html">
+<meta property="og:title" content="原稿の締切までの必要ペース計算(無料)">
+<meta property="og:description" content="目標量・現在量・締切日から、残りと1日あたりの必要量を計算。ブラウザ内だけで動き、送信なし。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"原稿の締切までの必要ペース計算","url":"https://k-okamoto213.github.io/genko-pace.html","inLanguage":"ja","applicationCategory":"BusinessApplication","operatingSystem":"Web ブラウザ","description":"目標の文字数・ページ数、現在量、締切日から、残りと1日あたりに必要な量を計算する無料のページ。","datePublished":"2026-12-21","dateModified":"2026-12-21","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isAccessibleForFree":true},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"公開サイト一覧","item":"https://k-okamoto213.github.io/"},{"@type":"ListItem","position":2,"name":"原稿の締切までの必要ペース計算","item":"https://k-okamoto213.github.io/genko-pace.html"}]}]}</script>
+<style>
+body{font-family:sans-serif;max-width:44em;margin:2em auto;padding:0 1em;line-height:1.7}
+label{display:block;margin:.6em 0}
+input{font-size:1em;padding:.25em;width:10em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #bbb;padding:.3em .7em;text-align:right}th{text-align:left;background:#f4f4f4}
+.pr{border:2px solid #d9b800;background:#fffbe0;padding:.6em 1em;margin:1.5em 0}
+.note{font-size:.92em;color:#444}
+#msg{font-weight:bold}
+</style>
+</head>
+<body>
+<p><a href="/">公開サイト一覧</a> &gt; 原稿の締切までの必要ペース計算</p>
+<h1>原稿の締切までの必要ペース計算(1日あたり何文字・何ページ)</h1>
+<p>目標の量(文字数またはページ数)・いまの量・締切日を入れると、残りと「締切までに 1 日あたりどれだけ進めればよいか」が出ます。計算はこのページの中(ブラウザ)だけで行い、入力した数字はどこにも送られません。広告・計測もありません。</p>
+
+<h2>入力(例の数字は架空です)</h2>
+<form id="f" onsubmit="return false">
+<label>目標の量(文字数 または ページ数) <input id="target" type="number" min="0" step="1" value="60000"></label>
+<label>いまの量(同じ単位) <input id="current" type="number" min="0" step="1" value="18000"></label>
+<label>今日の日付 <input id="base" type="date"></label>
+<label>締切日 <input id="deadline" type="date"></label>
+<label>今日から締切までに作業できない日数(予定の休み・用事など。なければ 0) <input id="off" type="number" min="0" step="1" value="5"> 日</label>
+<label>開始日(任意。入れると今までの 1 日あたりの実績と比べます) <input id="start" type="date"></label>
+</form>
+
+<h2>結果</h2>
+<p id="msg" aria-live="polite"></p>
+<table>
+<tr><th>残りの量</th><td id="r_left"></td></tr>
+<tr><th>達成率</th><td id="r_rate"></td></tr>
+<tr><th>締切までの日数(今日を含む)</th><td id="r_days"></td></tr>
+<tr><th>作業できる日数</th><td id="r_work"></td></tr>
+<tr><th>1 日あたりに必要な量</th><td id="r_need"></td></tr>
+<tr><th>1 週間(7 日)あたりの目安</th><td id="r_week"></td></tr>
+<tr><th>これまでの 1 日あたりの実績(開始日を入れた場合)</th><td id="r_actual"></td></tr>
+</table>
+
+<h2>計算の式</h2>
+<ul>
+<li>残りの量 = 目標の量 − いまの量(0 未満にはしない)</li>
+<li>達成率 = いまの量 ÷ 目標の量(100% まで)</li>
+<li>締切までの日数 = 締切日 − 今日 + 1(今日も作業する日として数える。0 未満にはしない)</li>
+<li>作業できる日数 = 締切までの日数 − 作業できない日数(0 未満にはしない)</li>
+<li>1 日あたりに必要な量 = 残りの量 ÷ 作業できる日数(切り上げ。作業できる日数が 0 のときは 1 日として計算)</li>
+<li>1 週間あたりの目安 = 1 日あたりに必要な量 × 7(週の何日作業するかは考えない単純な目安)</li>
+<li>これまでの 1 日あたりの実績 = いまの量 ÷ (今日 − 開始日 + 1)(切り上げ)</li>
+</ul>
+<p class="note">この計算は目安です。推敲・修正・入稿前の確認にかかる時間は含まれないため、締切の手前に余裕の日を作る場合は「作業できない日数」に足してください。文字数とページ数は同じ作品の中で同じ単位にそろえます。成果や締切の達成を約束するものではありません。</p>
+
+<h2>無料の簡易版シート(Excel・LibreOffice)</h2>
+<p>同じ計算を表計算ソフトで行う、1 作品だけの簡易版です。進捗のログを 10 行まで書き込め、マクロなし・数式のみで、同じ数字を入れると上の結果と一致する検算つきです。</p>
+<ul>
+<li><a href="/files/genko-pace-simple.xlsx">genko-pace-simple.xlsx</a>(Excel)</li>
+<li><a href="/files/genko-pace-simple.ods">genko-pace-simple.ods</a>(LibreOffice)</li>
+</ul>
+<h2>同人誌を出す場合の関連ページ</h2>
+<ul>
+<li><a href="/doujin-shushi.html">同人誌・グッズの頒布 収支と損益分岐の計算(無料)</a></li>
+<li><a href="/doujin-itaku-tesuryo.html">同人誌の委託・通販の手数料を比べる(BOOTH・とらのあな・メロンブックス)</a></li>
+<li><a href="/doujin-event-sankahi.html">同人即売会のサークル参加費を比べる(コミケ・COMITIA・文学フリマ)</a></li>
+</ul>
+<p><a href="/">公開サイト一覧に戻る</a></p>
+<script>
+function dayNum(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?Date.UTC(+m[1],+m[2]-1,+m[3])/86400000:null;}
+function calc(i){
+  var t=+i.target||0,c=+i.current||0,off=+i.off||0;
+  var b=dayNum(i.base),d=dayNum(i.deadline),s=dayNum(i.start);
+  var left=Math.max(t-c,0);
+  var rate=t>0?Math.min(c/t,1):0;
+  var days=(b==null||d==null)?null:Math.max(d-b+1,0);
+  var work=days==null?null:Math.max(days-off,0);
+  var need=(days==null)?null:(left>0?Math.ceil(left/Math.max(work,1)):0);
+  var actual=(s==null||b==null)?null:(t>0?Math.ceil(c/Math.max(b-s+1,1)):0);
+  return {left:left,rate:rate,days:days,work:work,need:need,week:need==null?null:need*7,actual:actual};
+}
+function iso(n){var d=new Date(Date.now()+n*86400000-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,10);}
+function num(x){return x==null?"—":x.toLocaleString("ja-JP");}
+function render(){
+  var g=function(k){return document.getElementById(k).value;};
+  var o=calc({target:g("target"),current:g("current"),base:g("base"),deadline:g("deadline"),off:g("off"),start:g("start")});
+  var s=function(k,v){document.getElementById(k).textContent=v;};
+  s("r_left",num(o.left));s("r_rate",(Math.round(o.rate*1000)/10)+" %");
+  s("r_days",o.days==null?"—(日付を入れてください)":num(o.days)+" 日");
+  s("r_work",o.work==null?"—":num(o.work)+" 日");
+  s("r_need",o.need==null?"—":num(o.need));s("r_week",o.week==null?"—":num(o.week));
+  s("r_actual",o.actual==null?"—(開始日を入れると表示)":num(o.actual));
+  var m;
+  if(o.days==null){m="今日の日付と締切日を入れてください。";}
+  else if(o.left===0){m="目標の量にすでに届いています。";}
+  else if(o.days===0){m="締切日が今日より前です。";}
+  else if(o.work===0){m="作業できる日が 0 日です。残り全部を 1 日で進める量を表示しています。";}
+  else{m="締切まで 1 日あたり "+num(o.need)+" 進めると、残り "+num(o.left)+" に届きます。";}
+  s("msg",m);
+}
+document.getElementById("base").value=iso(0);
+document.getElementById("deadline").value=iso(30);
+document.getElementById("f").addEventListener("input",render);render();
+</script>
+</body>
+</html>
